@@ -78,9 +78,9 @@ def validate_file(path: Path) -> dict:
 
                 if bar.timestamp() % BAR_SECONDS != 0:
                     raise ValueError("bar timestamp is not UTC M15-aligned")
-                if first_tick < bar or first_tick >= bar.timestamp() + BAR_SECONDS and first_tick.timestamp() >= bar.timestamp() + BAR_SECONDS:
+                if first_tick < bar or first_tick.timestamp() >= bar.timestamp() + BAR_SECONDS:
                     raise ValueError("first tick lies outside its M15 interval")
-                if last_tick < bar or last_tick >= bar.timestamp() + BAR_SECONDS and last_tick.timestamp() >= bar.timestamp() + BAR_SECONDS:
+                if last_tick < bar or last_tick.timestamp() >= bar.timestamp() + BAR_SECONDS:
                     raise ValueError("last tick lies outside its M15 interval")
                 if first_tick > last_tick:
                     raise ValueError("first tick is later than last tick")
