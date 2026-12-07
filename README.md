@@ -66,3 +66,22 @@ bounds, and adjacent time gaps. Gap flags require manual review because market
 closures are not necessarily missing data. The script does not alter the raw
 CSVs. Exact spread percentiles are calculated over valid rows; a temporary
 SQLite database is used for global duplicate detection.
+
+## Tick-to-M15 quote-bar reconstruction
+
+After running the tick-data audit, build UTC-aligned M15 bid/ask OHLC bars:
+
+```bash
+python tools/build_m15_bars.py
+```
+
+The tool reads the September 2024 raw CSVs without modifying them and writes
+`XAUUSD_2024_09_M15.csv`, `EURUSD_2024_09_M15.csv`, and
+`m15_build_2024_09.json` under the local `data/processed/m15/` directory.
+It retains repeated timestamps in source order, emits only bars with observed
+ticks, keeps separate bid and ask OHLC, and reports unobserved M15 intervals.
+Derived bars are excluded from Git because they can be rebuilt from the raw data.
+
+These are quote bars, not trade bars or broker fills. Execution simulation must
+use the appropriate side of the quote (BUY entry Ask / exit Bid; SELL entry Bid /
+exit Ask) and separately model commission, slippage and swaps.
