@@ -36,7 +36,10 @@ def load_rows(path: Path) -> list[dict[str, str]]:
         rows = [r for r in csv.DictReader(handle) if r["outcome"] not in SKIP_OUTCOMES]
     for row in rows:
         row["_entry_dt"] = parse_ts(row["entry_time_utc"])
-        row["_horizon_dt"] = parse_ts(row["horizon_end_utc"])\n        row["_end_dt"] = parse_ts(row["exit_time_utc"])\n        if row["_end_dt"] < row["_entry_dt"]:\n            raise ValueError("recorded exit precedes entry")
+        row["_horizon_dt"] = parse_ts(row["horizon_end_utc"])
+        row["_end_dt"] = parse_ts(row["exit_time_utc"])
+        if row["_end_dt"] < row["_entry_dt"]:
+            raise ValueError("recorded exit precedes entry")
         row["_entry"] = float(row["entry_price"])
         row["_risk"] = float(row["risk_price"])
         if not math.isfinite(row["_entry"]) or not math.isfinite(row["_risk"]) or row["_risk"] <= 0:
