@@ -133,3 +133,49 @@ Regression tests:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+
+## Tick-level candidate outcome labels (research stage)
+
+After both monthly signal-replay CSVs exist and the raw tick archives and M15 files
+are present locally, run:
+
+```bash
+python tools/label_tick_outcomes.py --month 2024_01
+python tools/label_tick_outcomes.py --month 2024_09
+```
+
+The labeler uses the first raw tick at or after the next observed M15 bar open
+plus a default 5-second delay to approximate the EA's 5-second timer. It
+recomputes the entry, stop and target from that tick using the EA's default
+0.20 ATR stop buffer, 1.618 extension and minimum 2R rule. BUY entry is Ask
+and BUY exit checks Bid; SELL entry is Bid and SELL exit checks Ask. It observes
+the next eight observed M15 bars, not eight uninterrupted clock hours. Outcomes
+are TARGET, STOP, TIMEOUT, GAP_AMBIGUOUS, SAME_QUOTE_AMBIGUOUS or censored
+statuses when the archive/horizon is incomplete.
+
+Run a zero-delay sensitivity comparison to see whether the timer approximation
+materially changes labels:
+
+```bash
+python tools/label_tick_outcomes.py --month 2024_01 --entry-delay-seconds 0 --output data/reports/nexus_tick_outcomes_2024_01_delay0.csv
+python tools/label_tick_outcomes.py --month 2024_09 --entry-delay-seconds 0 --output data/reports/nexus_tick_outcomes_2024_09_delay0.csv
+```
+
+The labels are independent hypothetical candidates, not a portfolio simulation:
+overlapping candidates can all be labelled even though the EA has global and
+per-symbol position limits. The tool does not reproduce the timer's exact
+scheduler phase, stale-quote behavior, MT5 order execution, tick-size rounding,
+spread/stops-level rejection, volume sizing, daily loss limits, commissions,
+swaps, slippage, break-even or trailing stops. The Exness archive is not
+Pepperstone execution history. A timeout uses the last observed executable-side
+quote at or before the horizon. A quote jump crossing both barriers is marked
+ambiguous rather than assigned an invented win or loss. Do not treat these
+labels as broker-realised P/L or use them as final ML targets until execution
+costs, broker parity and chronological out-of-sample validation are addressed.
+
+Regression tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
