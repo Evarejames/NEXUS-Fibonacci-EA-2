@@ -68,6 +68,7 @@ class State:
     risk: float
     previous_exit_quote: float
     last_exit_quote: float
+    last_tick_time: datetime
     mfe_r: float = 0.0
     mae_r: float = 0.0
     status: str = "OPEN"
@@ -87,8 +88,11 @@ def load_candidates(signal_path: Path, bars_path: Path) -> list[Candidate]:
     bars = load_m15(bars_path)
     index_by_time = {t: i for i, (t, _) in enumerate(bars)}
     candidates = []
+    expected_symbol = bars[0][1]
     with signal_path.open(newline="", encoding="utf-8-sig") as f:
         for row in csv.DictReader(f):
+            if row["symbol"] != expected_symbol:
+                continue
             signal_time = parse_ts(row["signal_time_utc"])
             entry_time = parse_ts(row["entry_quote_time_utc"])
             if signal_time not in index_by_time:
@@ -115,7 +119,7 @@ def load_candidates(signal_path: Path, bars_path: Path) -> list[Candidate]:
     return sorted(candidates, key=lambda c: c.entry_time)
 
 
-def make_state(c: Candidate, bid: float, ask: float) -> State:
+def make_state(c: Candidate, bid: float, ask: float, ts: datetime) -> State:
     buy = c.direction == "BUY"
     entry = ask if buy else bid
     impulse = c.swing_high - c.swing_low
@@ -134,10 +138,10 @@ def make_state(c: Candidate, bid: float, ask: float) -> State:
     ):
         raise ValueError(f"invalid trade geometry for candidate {c.signal_time}")
     exit_quote = bid if buy else ask
-    return State(c, entry, stop, target, risk, exit_quote, exit_quote)
+    return State(c, entry, stop, target, risk, exit_quote, exit_quote, ts)
 
 
-def update_state(state: State, bid: float, ask: float) -> None:
+def update_state(state: State, bid: float, ask: float, ts: datetime) -> None:
     c = state.candidate
     buy = c.direction == "BUY"
     q = bid if buy else ask
@@ -164,6 +168,7 @@ def update_state(state: State, bid: float, ask: float) -> None:
         state.status = "TARGET"
     state.previous_exit_quote = q
     state.last_exit_quote = q
+    state.last_tick_time = ts
 
 
 def result_row(state: State, exit_time: datetime | None, status: str) -> dict[str, Any]:
@@ -182,7 +187,7 @@ def result_row(state: State, exit_time: datetime | None, status: str) -> dict[st
         realized_r = math.nan
     return {
         "signal_time_utc": c.signal_time.isoformat().replace("+00:00", "Z"),
-        "entry_time_utc": exit_time.isoformat().replace("+00:00", "Z") if exit_time else "",
+        "exit_time_utc": (exit_time or state.last_tick_time).isoformat().replace("+00:00", "Z"),
         "symbol": c.symbol, "direction": c.direction, "score": c.score,
         "bos": c.bos, "sweep": c.sweep, "fvg": c.fvg,
         "sr_confluence": c.sr_confluence,
@@ -221,7 +226,7 @@ def label_symbol(raw_path: Path, candidates: list[Candidate]) -> list[dict[str, 
             # A candidate enters on the first observed quote at/after its next M15 bar open.
             while pending_index < len(candidates) and candidates[pending_index].entry_time <= ts:
                 c = candidates[pending_index]
-                active.append(make_state(c, bid, ask))
+                active.append(make_state(c, bid, ask, ts))
                 pending_index += 1
 
             still_active = []
@@ -230,7 +235,7 @@ def label_symbol(raw_path: Path, candidates: list[Candidate]) -> list[dict[str, 
                 if ts > c.horizon_end:
                     output.append(result_row(state, None, "TIMEOUT"))
                     continue
-                update_state(state, bid, ask)
+                update_state(state, bid, ask, ts)
                 if state.status != "OPEN":
                     output.append(result_row(state, ts, state.status))
                 else:
@@ -242,7 +247,7 @@ def label_symbol(raw_path: Path, candidates: list[Candidate]) -> list[dict[str, 
     for state in active:
         output.append(result_row(state, None, "DATA_END_CENSORED"))
     for c in candidates[pending_index:]:
-        dummy = State(c, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0)
+        dummy = State(c, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, c.entry_time)
         output.append(result_row(dummy, None, "NO_ENTRY_TICK"))
     return output
 
@@ -273,7 +278,7 @@ def main() -> int:
     output = args.output or args.signal_dir / f"nexus_tick_outcomes_{args.month}.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
     fields = [
-        "signal_time_utc", "entry_time_utc", "symbol", "direction", "score",
+        "signal_time_utc", "exit_time_utc", "symbol", "direction", "score",
         "bos", "sweep", "fvg", "sr_confluence", "entry_price", "stop_loss",
         "take_profit", "risk_price", "outcome", "realized_r", "mfe_r",
         "mae_r", "horizon_end_utc", "notes",
