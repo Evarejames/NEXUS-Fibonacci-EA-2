@@ -57,6 +57,7 @@ class Candidate:
     sweep: int
     fvg: int
     sr_confluence: int
+    horizon_complete: bool
 
 
 @dataclass
@@ -98,15 +99,17 @@ def load_candidates(signal_path: Path, bars_path: Path) -> list[Candidate]:
             if signal_time not in index_by_time:
                 raise ValueError(f"signal bar {signal_time.isoformat()} absent from {bars_path}")
             signal_index = index_by_time[signal_time]
-            if signal_index + HORIZON_BARS >= len(bars):
-                continue  # Not enough subsequent observed bars for a full horizon.
+            if signal_index + 1 >= len(bars):
+                continue  # No next observed bar exists to establish an entry proxy.
+            horizon_complete = signal_index + HORIZON_BARS < len(bars)
+            horizon_index = min(signal_index + HORIZON_BARS, len(bars) - 1)
             expected_entry_bar = bars[signal_index + 1][0]
             if entry_time != expected_entry_bar:
                 raise ValueError(
                     f"signal entry bar mismatch for {signal_time}: "
                     f"CSV={entry_time}, M15={expected_entry_bar}"
                 )
-            horizon_end = bars[signal_index + HORIZON_BARS][0] + timedelta(minutes=15)
+            horizon_end = bars[horizon_index][0] + timedelta(minutes=15)
             candidates.append(Candidate(
                 signal_time, entry_time, horizon_end, row["symbol"],
                 row["direction"], int(row["score"]),
@@ -114,7 +117,7 @@ def load_candidates(signal_path: Path, bars_path: Path) -> list[Candidate]:
                 float(row["atr"]), float(row["fib_zone_low"]),
                 float(row["fib_zone_high"]), int(row["bos"]),
                 int(row["sweep"]), int(row["fvg"]),
-                int(row["sr_confluence"]),
+                int(row["sr_confluence"]), horizon_complete,
             ))
     return sorted(candidates, key=lambda c: c.entry_time)
 
@@ -238,7 +241,8 @@ def label_symbol(raw_path: Path, candidates: list[Candidate]) -> list[dict[str, 
             for state in active:
                 c = state.candidate
                 if ts > c.horizon_end:
-                    output.append(result_row(state, None, "TIMEOUT"))
+                    output.append(result_row(state, None,
+                                             "TIMEOUT" if c.horizon_complete else "DATA_END_CENSORED"))
                     continue
                 update_state(state, bid, ask, ts)
                 if state.status != "OPEN":
