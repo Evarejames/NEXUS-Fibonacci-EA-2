@@ -180,3 +180,20 @@ Regression tests:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+
+## Paired entry-delay sensitivity report
+
+Compare the default 5-second labels with the zero-delay sensitivity files:
+
+```bash
+python tools/compare_tick_outcomes.py data/reports/nexus_tick_outcomes_2024_01.csv data/reports/nexus_tick_outcomes_2024_01_delay0.csv
+python tools/compare_tick_outcomes.py data/reports/nexus_tick_outcomes_2024_09.csv data/reports/nexus_tick_outcomes_2024_09_delay0.csv
+```
+
+The report pairs candidates by signal timestamp, symbol and direction; fails on
+duplicate or mismatched candidate sets; reports changed fields, outcome changes,
+and aggregate/per-symbol R summaries. Non-finite R values are excluded from R
+sums and averages. This is an entry-timing sensitivity check only. It does not
+turn independently labelled candidates into a portfolio backtest and does not
+model MT5 fills or trading costs.
