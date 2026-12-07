@@ -1,0 +1,491 @@
+{
+  "assumptions_and_limits": [
+    "A large tick gap is defined as strictly greater than the configured threshold (default 60 seconds); a gap can reflect market closure, quiet trading, or missing data and is not by itself proof of loss.",
+    "Plausibility bounds are broad heuristic guardrails (XAUUSD 100-10000; EURUSD 0.5-2.0 quote-price units), not exchange specifications.",
+    "Price values must use finite base-10 decimal notation without exponent notation; varying decimal-place counts are reported but are not alone treated as malformed.",
+    "Spread statistics use every row with valid Bid and Ask, even if another field on that row is invalid; tick chronology and coverage use every row with a valid timezone-aware timestamp.",
+    "Chronological ordering compares adjacent parseable timestamps in file order. Duplicate detection compares all parseable timestamps globally after conversion to UTC.",
+    "The audit checks internal file consistency and does not independently authenticate the provider or compare the downloaded bytes with a remote archive.",
+    "No trading calendar is consulted; gaps and unobserved calendar dates are reported as observations, not classified as expected closures or confirmed missing ticks."
+  ],
+  "generated_at_utc": "2026-12-07T15:16:35Z",
+  "report_version": 1,
+  "scope": {
+    "instruments_requested": [
+      "XAUUSD",
+      "EURUSD"
+    ],
+    "period_requested": "2024-09",
+    "source_variant": "standard (filename and prior download invocation; not independently authenticated)"
+  },
+  "verified_results": [
+    {
+      "chronology": {
+        "duplicate_detection": "Exact duplicate UTC instants counted globally using a temporary SQLite primary key.",
+        "duplicate_timestamps": 2337,
+        "maximum_backward_step_seconds": 0.0,
+        "out_of_order_examples": [],
+        "out_of_order_transitions": 0,
+        "timestamps_compared": 3909233
+      },
+      "coverage": {
+        "earliest_date_utc": "2024-09-01",
+        "earliest_timestamp_utc": "2024-09-01T22:05:06.127000Z",
+        "first_record_timestamp_utc": "2024-09-01T22:05:06.127000Z",
+        "last_record_timestamp_utc": "2024-09-30T23:59:59.308000Z",
+        "latest_date_utc": "2024-09-30",
+        "latest_timestamp_utc": "2024-09-30T23:59:59.308000Z",
+        "observed_utc_dates": {
+          "2024-09-01": 5454,
+          "2024-09-02": 100362,
+          "2024-09-03": 190484,
+          "2024-09-04": 165851,
+          "2024-09-05": 168770,
+          "2024-09-06": 235286,
+          "2024-09-08": 6138,
+          "2024-09-09": 161146,
+          "2024-09-10": 148937,
+          "2024-09-11": 193575,
+          "2024-09-12": 195090,
+          "2024-09-13": 173160,
+          "2024-09-15": 7283,
+          "2024-09-16": 139468,
+          "2024-09-17": 165050,
+          "2024-09-18": 254152,
+          "2024-09-19": 209220,
+          "2024-09-20": 185569,
+          "2024-09-22": 5575,
+          "2024-09-23": 162056,
+          "2024-09-24": 201561,
+          "2024-09-25": 188355,
+          "2024-09-26": 224078,
+          "2024-09-27": 209682,
+          "2024-09-29": 9854,
+          "2024-09-30": 203077
+        },
+        "timestamps_outside_requested_month": 0,
+        "unobserved_dates_between_endpoints": [
+          "2024-09-07",
+          "2024-09-14",
+          "2024-09-21",
+          "2024-09-28"
+        ]
+      },
+      "data_types": {
+        "Ask": {
+          "decimal_places": {
+            "1": 39206,
+            "2": 351268,
+            "3": 3518759
+          },
+          "expected": "finite decimal notation",
+          "uniform_decimal_places": false,
+          "valid_values": 3909233
+        },
+        "Bid": {
+          "decimal_places": {
+            "1": 38927,
+            "2": 351263,
+            "3": 3519043
+          },
+          "expected": "finite decimal notation",
+          "uniform_decimal_places": false,
+          "valid_values": 3909233
+        },
+        "Exness": {
+          "expected": "non-empty string",
+          "valid_values": 3909233
+        },
+        "Symbol": {
+          "expected": "non-empty string matching instrument",
+          "valid_values": 3909233
+        },
+        "Timestamp": {
+          "expected": "timezone-aware ISO-8601 datetime",
+          "valid_values": 3909233
+        }
+      },
+      "examples": {
+        "duplicate_timestamp": [
+          {
+            "detail": "2337 repeated timestamp occurrence(s); exact duplicate rows are included in the global count.",
+            "line": null
+          }
+        ]
+      },
+      "file": "data/raw/exness/XAUUSD_2024_09.csv",
+      "file_exists": true,
+      "file_size_bytes": 245422924,
+      "gaps": {
+        "count_over_threshold": 21,
+        "largest_gaps": [
+          {
+            "from_timestamp_utc": "2024-09-20T20:57:56.565000Z",
+            "line": 2704997,
+            "seconds": 176827.854,
+            "to_timestamp_utc": "2024-09-22T22:05:04.419000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-06T20:57:58.522000Z",
+            "line": 866209,
+            "seconds": 176826.154,
+            "to_timestamp_utc": "2024-09-08T22:05:04.676000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-13T20:57:57.126000Z",
+            "line": 1744255,
+            "seconds": 176823.001,
+            "to_timestamp_utc": "2024-09-15T22:05:00.127000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-27T20:57:58.688000Z",
+            "line": 3696304,
+            "seconds": 176822.5,
+            "to_timestamp_utc": "2024-09-29T22:05:01.188000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-02T17:29:58.001000Z",
+            "line": 101976,
+            "seconds": 16512.528,
+            "to_timestamp_utc": "2024-09-02T22:05:10.529000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-25T20:57:55.514000Z",
+            "line": 3257093,
+            "seconds": 3800.751,
+            "to_timestamp_utc": "2024-09-25T22:01:16.265000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-10T20:57:56.914000Z",
+            "line": 1178467,
+            "seconds": 3793.721,
+            "to_timestamp_utc": "2024-09-10T22:01:10.635000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-17T20:57:58.466000Z",
+            "line": 2051328,
+            "seconds": 3792.769,
+            "to_timestamp_utc": "2024-09-17T22:01:11.235000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-11T20:57:57.489000Z",
+            "line": 1372031,
+            "seconds": 3792.627,
+            "to_timestamp_utc": "2024-09-11T22:01:10.116000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-26T20:57:58.133000Z",
+            "line": 3482265,
+            "seconds": 3791.912,
+            "to_timestamp_utc": "2024-09-26T22:01:10.045000Z"
+          }
+        ],
+        "maximum_gap_seconds": 176827.854,
+        "threshold_seconds": 60.0
+      },
+      "header": {
+        "actual": [
+          "Exness",
+          "Symbol",
+          "Timestamp",
+          "Bid",
+          "Ask"
+        ],
+        "expected": [
+          "Exness",
+          "Symbol",
+          "Timestamp",
+          "Bid",
+          "Ask"
+        ],
+        "matches_expected": true
+      },
+      "input_sha256": "fa8680b807d3a1a5a6a8d3848de0deaaed94a5e028a1212969420a794b0ff467",
+      "issues": {
+        "duplicate_timestamp": 2337
+      },
+      "price_plausibility_bounds": {
+        "maximum": 10000.0,
+        "minimum": 100.0,
+        "unit": "quote-price units"
+      },
+      "quotes": {
+        "ask": {
+          "maximum": 2685.747,
+          "minimum": 2472.004,
+          "outside_plausibility_bounds": 0
+        },
+        "ask_value_validation": {
+          "invalid_decimal": 0,
+          "missing": 0,
+          "non_positive": 0,
+          "outside_plausibility_bounds": 0
+        },
+        "bid": {
+          "maximum": 2685.635,
+          "minimum": 2471.892,
+          "outside_plausibility_bounds": 0
+        },
+        "bid_value_validation": {
+          "invalid_decimal": 0,
+          "missing": 0,
+          "non_positive": 0,
+          "outside_plausibility_bounds": 0
+        },
+        "negative_spread_records": 0,
+        "spread_statistics": {
+          "count": 3909233,
+          "maximum": 0.28,
+          "mean": 0.11205247141830635,
+          "median": 0.112,
+          "minimum": 0.111,
+          "p95": 0.112,
+          "percentile_method": "linear interpolation at position (n - 1) * p",
+          "unit": "quote-price units (Ask - Bid)"
+        },
+        "zero_spread_records": 0
+      },
+      "rows_fully_valid": 3909233,
+      "rows_total": 3909233,
+      "rows_with_parseable_bid_ask": 3909233,
+      "status": "issues_found",
+      "symbol": "XAUUSD",
+      "timestamp_rows_valid": 3909233
+    },
+    {
+      "chronology": {
+        "duplicate_detection": "Exact duplicate UTC instants counted globally using a temporary SQLite primary key.",
+        "duplicate_timestamps": 423,
+        "maximum_backward_step_seconds": 0.0,
+        "out_of_order_examples": [],
+        "out_of_order_transitions": 0,
+        "timestamps_compared": 1082145
+      },
+      "coverage": {
+        "earliest_date_utc": "2024-09-01",
+        "earliest_timestamp_utc": "2024-09-01T21:05:21.983000Z",
+        "first_record_timestamp_utc": "2024-09-01T21:05:21.983000Z",
+        "last_record_timestamp_utc": "2024-09-30T23:59:58.489000Z",
+        "latest_date_utc": "2024-09-30",
+        "latest_timestamp_utc": "2024-09-30T23:59:58.489000Z",
+        "observed_utc_dates": {
+          "2024-09-01": 1818,
+          "2024-09-02": 30843,
+          "2024-09-03": 49917,
+          "2024-09-04": 46581,
+          "2024-09-05": 48537,
+          "2024-09-06": 62583,
+          "2024-09-08": 2516,
+          "2024-09-09": 41941,
+          "2024-09-10": 37370,
+          "2024-09-11": 50578,
+          "2024-09-12": 45910,
+          "2024-09-13": 41035,
+          "2024-09-15": 1731,
+          "2024-09-16": 40834,
+          "2024-09-17": 47523,
+          "2024-09-18": 68151,
+          "2024-09-19": 66319,
+          "2024-09-20": 52051,
+          "2024-09-22": 2221,
+          "2024-09-23": 53947,
+          "2024-09-24": 50842,
+          "2024-09-25": 52669,
+          "2024-09-26": 59807,
+          "2024-09-27": 61893,
+          "2024-09-29": 2453,
+          "2024-09-30": 62075
+        },
+        "timestamps_outside_requested_month": 0,
+        "unobserved_dates_between_endpoints": [
+          "2024-09-07",
+          "2024-09-14",
+          "2024-09-21",
+          "2024-09-28"
+        ]
+      },
+      "data_types": {
+        "Ask": {
+          "decimal_places": {
+            "2": 396,
+            "3": 10293,
+            "4": 99744,
+            "5": 971712
+          },
+          "expected": "finite decimal notation",
+          "uniform_decimal_places": false,
+          "valid_values": 1082145
+        },
+        "Bid": {
+          "decimal_places": {
+            "2": 332,
+            "3": 10041,
+            "4": 97611,
+            "5": 974161
+          },
+          "expected": "finite decimal notation",
+          "uniform_decimal_places": false,
+          "valid_values": 1082145
+        },
+        "Exness": {
+          "expected": "non-empty string",
+          "valid_values": 1082145
+        },
+        "Symbol": {
+          "expected": "non-empty string matching instrument",
+          "valid_values": 1082145
+        },
+        "Timestamp": {
+          "expected": "timezone-aware ISO-8601 datetime",
+          "valid_values": 1082145
+        }
+      },
+      "examples": {
+        "duplicate_timestamp": [
+          {
+            "detail": "423 repeated timestamp occurrence(s); exact duplicate rows are included in the global count.",
+            "line": null
+          }
+        ]
+      },
+      "file": "data/raw/exness/EURUSD_2024_09.csv",
+      "file_exists": true,
+      "file_size_bytes": 65770680,
+      "gaps": {
+        "count_over_threshold": 207,
+        "largest_gaps": [
+          {
+            "from_timestamp_utc": "2024-09-20T20:58:57.818000Z",
+            "line": 736240,
+            "seconds": 173208.287,
+            "to_timestamp_utc": "2024-09-22T21:05:46.105000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-27T20:58:58.255000Z",
+            "line": 1017619,
+            "seconds": 173207.207,
+            "to_timestamp_utc": "2024-09-29T21:05:45.462000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-13T20:58:58.488000Z",
+            "line": 459631,
+            "seconds": 173182.795,
+            "to_timestamp_utc": "2024-09-15T21:05:21.283000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-06T20:58:55.799000Z",
+            "line": 240281,
+            "seconds": 173178.504,
+            "to_timestamp_utc": "2024-09-08T21:05:14.303000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-02T17:26:48.244000Z",
+            "line": 29916,
+            "seconds": 291.718,
+            "to_timestamp_utc": "2024-09-02T17:31:39.962000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-02T23:23:52.520000Z",
+            "line": 32307,
+            "seconds": 210.334,
+            "to_timestamp_utc": "2024-09-02T23:27:22.854000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-19T21:01:02.824000Z",
+            "line": 682293,
+            "seconds": 178.457,
+            "to_timestamp_utc": "2024-09-19T21:04:01.281000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-16T21:01:31.023000Z",
+            "line": 499990,
+            "seconds": 172.596,
+            "to_timestamp_utc": "2024-09-16T21:04:23.619000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-09T21:01:03.597000Z",
+            "line": 282943,
+            "seconds": 148.983,
+            "to_timestamp_utc": "2024-09-09T21:03:32.580000Z"
+          },
+          {
+            "from_timestamp_utc": "2024-09-02T18:28:37.843000Z",
+            "line": 30227,
+            "seconds": 145.228,
+            "to_timestamp_utc": "2024-09-02T18:31:03.071000Z"
+          }
+        ],
+        "maximum_gap_seconds": 173208.287,
+        "threshold_seconds": 60.0
+      },
+      "header": {
+        "actual": [
+          "Exness",
+          "Symbol",
+          "Timestamp",
+          "Bid",
+          "Ask"
+        ],
+        "expected": [
+          "Exness",
+          "Symbol",
+          "Timestamp",
+          "Bid",
+          "Ask"
+        ],
+        "matches_expected": true
+      },
+      "input_sha256": "33b244a1dde399b684f0c76e17662022449d8290b8592f1c0f8b7826311d17d5",
+      "issues": {
+        "duplicate_timestamp": 423
+      },
+      "price_plausibility_bounds": {
+        "maximum": 2.0,
+        "minimum": 0.5,
+        "unit": "quote-price units"
+      },
+      "quotes": {
+        "ask": {
+          "maximum": 1.12145,
+          "minimum": 1.10022,
+          "outside_plausibility_bounds": 0
+        },
+        "ask_value_validation": {
+          "invalid_decimal": 0,
+          "missing": 0,
+          "non_positive": 0,
+          "outside_plausibility_bounds": 0
+        },
+        "bid": {
+          "maximum": 1.12138,
+          "minimum": 1.10016,
+          "outside_plausibility_bounds": 0
+        },
+        "bid_value_validation": {
+          "invalid_decimal": 0,
+          "missing": 0,
+          "non_positive": 0,
+          "outside_plausibility_bounds": 0
+        },
+        "negative_spread_records": 0,
+        "spread_statistics": {
+          "count": 1082145,
+          "maximum": 0.0013,
+          "mean": 6.664732545084069e-05,
+          "median": 6e-05,
+          "minimum": 4e-05,
+          "p95": 7e-05,
+          "percentile_method": "linear interpolation at position (n - 1) * p",
+          "unit": "quote-price units (Ask - Bid)"
+        },
+        "zero_spread_records": 0
+      },
+      "rows_fully_valid": 1082145,
+      "rows_total": 1082145,
+      "rows_with_parseable_bid_ask": 1082145,
+      "status": "issues_found",
+      "symbol": "EURUSD",
+      "timestamp_rows_valid": 1082145
+    }
+  ]
+}
