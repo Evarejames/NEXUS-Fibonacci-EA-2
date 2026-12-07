@@ -1252,8 +1252,8 @@ void ProcessSymbol(string symbol)
    if(GetTick(symbol, logTick))
    {
       logEntry = bullishStructure ? logTick.ask : logTick.bid;
-      logSL = bullishStructure ? swingLow-atr*InpATRStopBuffer
-                               : swingHigh+atr*InpATRStopBuffer;
+      logSL = bullishStructure ? swingLow-analysisATR*InpATRStopBuffer
+                               : swingHigh+analysisATR*InpATRStopBuffer;
       double logRisk=MathAbs(logEntry-logSL);
       double logFibTP=bullishStructure
                       ? swingLow+impulseRange*InpFibExtension
@@ -1271,7 +1271,7 @@ void ProcessSymbol(string symbol)
                           ? "REJECTED_SCORE" : "QUALIFIED";
    g_candidateLogger.RecordCandidate(symbol,InpTimeframe,rates[1].time,
       bullishStructure,candidateStatus,signalScore,directionBOS,directionSweep,
-      directionFVG,srConfluence,zoneLow,zoneHigh,logEntry,logSL,logTP,atr);
+      directionFVG,srConfluence,zoneLow,zoneHigh,logEntry,logSL,logTP,analysisATR);
 
    if(signalScore < InpMinimumSignalScore)
    {
