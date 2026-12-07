@@ -35,14 +35,13 @@ class TickOutcomeTests(unittest.TestCase):
                      ts=T0 + timedelta(seconds=1))
         self.assertEqual(state.status, "STOP")
 
-    def test_gap_crossing_both_levels_is_ambiguous(self):
+    def test_stop_gap_uses_observed_adverse_quote(self):
         state = make_state(candidate("BUY"), bid=100.0, ask=100.2, ts=T0)
-        state.previous_exit_quote = state.stop - 1.0
-        update_state(state, bid=state.target + 1.0, ask=state.target + 1.2,
+        update_state(state, bid=state.stop - 0.5, ask=state.stop - 0.3,
                      ts=T0 + timedelta(seconds=1))
-        self.assertEqual(state.status, "GAP_AMBIGUOUS")
+        self.assertEqual(state.status, "STOP")
         row = result_row(state, T0 + timedelta(seconds=1), state.status)
-        self.assertNotEqual(row["realized_r"], row["realized_r"])  # NaN
+        self.assertLess(row["realized_r"], -1.0)
 
     def test_stop_hit_is_minus_one_r_before_costs(self):
         state = make_state(candidate("BUY"), bid=100.0, ask=100.2, ts=T0)
