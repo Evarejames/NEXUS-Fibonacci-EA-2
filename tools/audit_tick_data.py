@@ -98,6 +98,10 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
     max_gap_pair: dict[str, str] | None = None
     first_ts: datetime | None = None
     last_ts: datetime | None = None
+    min_ts: datetime | None = None
+    max_ts: datetime | None = None
+    exness_values: Counter[str] = Counter()
+    blank_exness = 0
     previous_ts: datetime | None = None
     timezone_counts: Counter[str] = Counter()
     timestamp_examples: Counter[str] = Counter()
@@ -133,6 +137,11 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
                     symbol = (row.get("Symbol") or "").strip().upper()
                     if symbol != expected_symbol:
                         symbol_mismatch += 1
+                    raw_exness = (row.get("Exness") or "").strip()
+                    if not raw_exness:
+                        blank_exness += 1
+                    else:
+                        exness_values[raw_exness] += 1
                     raw_ts = (row.get("Timestamp") or "").strip()
                     try:
                         ts = parse_timestamp(raw_ts)
@@ -147,7 +156,12 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
                     else:
                         timezone_counts[str(ts.tzinfo)] += 1
 
-                    ts_key = ts.isoformat(timespec="microseconds")
+                    if min_ts is None or ts < min_ts:
+                        min_ts = ts
+                    if max_ts is None or ts > max_ts:
+                        max_ts = ts
+                    ts_key = (ts.astimezone(timezone.utc).isoformat(timespec="microseconds")
+                              if ts.tzinfo is not None else "NAIVE:" + ts.isoformat(timespec="microseconds"))
                     cur = conn.execute("INSERT OR IGNORE INTO seen(ts) VALUES (?)", (ts_key,))
                     if cur.rowcount == 0:
                         duplicate_timestamps += 1
@@ -229,8 +243,11 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
         "valid_bid_ask_rows": valid_price_rows,
         "invalid_rows": invalid_rows,
         "symbol_mismatch_rows": symbol_mismatch,
-        "earliest_timestamp": first_ts.isoformat() if first_ts else None,
-        "latest_timestamp": last_ts.isoformat() if last_ts else None,
+        "earliest_timestamp": min_ts.isoformat() if min_ts else None,
+        "latest_timestamp": max_ts.isoformat() if max_ts else None,
+        "first_row_timestamp": first_ts.isoformat() if first_ts else None,
+        "last_row_timestamp": last_ts.isoformat() if last_ts else None,
+        "exness_field": {"blank_rows": blank_exness, "value_counts": dict(exness_values)},
         "timestamp_timezone_counts": dict(timezone_counts),
         "timestamp_type_counts": dict(timestamp_examples),
         "chronological_order": {
@@ -280,6 +297,8 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
         result["issues"].append("CSV header did not match expected schema.")
     if row_count == 0:
         result["issues"].append("CSV contains no data rows.")
+    if blank_exness:
+        result["issues"].append(f"{blank_exness} rows have a blank Exness field.")
     if invalid_rows:
         result["issues"].append(f"{invalid_rows} rows had invalid timestamps or prices.")
     if symbol_mismatch:
