@@ -19,7 +19,7 @@ In MT5: **File → Open Data Folder** opens the terminal data folder. The logger
 
 - The logger observes signals only after the EA has enough history and a confirmed structure, Fibonacci-zone touch, and candle confirmation. It does not yet record every early rejection such as missing structure, no retracement, spread filter or daily risk block.
 - Candidate entry is the current Ask for BUY or Bid for SELL at logging time. It is a reference quote, not a guaranteed fill.
-- Eight-bar outcomes are based on subsequent closed bars. MFE/MAE and TP/SL touch flags are excursion statistics; they do not establish execution order, slippage, commissions, swaps or realised P/L.
+- Eight-bar outcomes are based on subsequent closed bars. On common OTC MT5 symbols, chart bars are generally Bid-based; therefore BUY excursions are closer to the executable exit side, while SELL excursion and TP/SL-touch calculations can be optimistic because Ask-side highs/lows are not reconstructed by this logger. Do not use SELL logger outcomes as executable P/L. The independent tick-based simulator must use Bid and Ask separately. Neither side's logger statistics establish execution order, slippage, commissions, swaps or realised P/L.
 - Pending observations are held in memory. Restarting MT5/EA before eight subsequent bars have closed can lose pending outcome rows. Candidate rows already written remain intact.
 - The file is append-only. Back up or rename it before a new experiment to avoid mixing runs.
 - Do not train a model on this dataset until sufficient samples exist and time-ordered, symbol-separated out-of-sample validation has been performed.
@@ -85,3 +85,21 @@ Derived bars are excluded from Git because they can be rebuilt from the raw data
 These are quote bars, not trade bars or broker fills. Execution simulation must
 use the appropriate side of the quote (BUY entry Ask / exit Bid; SELL entry Bid /
 exit Ask) and separately model commission, slippage and swaps.
+
+
+## M15 bar structural validation
+
+After building the January or September M15 files, run the structural validator:
+
+```bash
+python tools/validate_m15_bars.py --month 2024_01
+python tools/validate_m15_bars.py --month 2024_09
+```
+
+It checks UTC M15 alignment, chronological unique bars, per-side OHLC consistency, positive tick counts, first/last tick containment, synchronous open/close Bid/Ask ordering, spread-field consistency, and reports missing M15 intervals without filling them. A pass establishes file structure only; it does not verify the original archive against an independent vendor or establish broker execution quality.
+
+Run its regression tests with:
+
+```bash
+python -m unittest discover -s tests -v
+```
