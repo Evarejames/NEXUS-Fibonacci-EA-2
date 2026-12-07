@@ -56,9 +56,9 @@ private:
       FileWrite(h,"CANDIDATE",id,TimeToString(signalTime,TIME_DATE|TIME_SECONDS),
                 symbol,EnumToString(timeframe),(isBuy?"BUY":"SELL"),status,score,
                 (bos?1:0),(sweep?1:0),(fvg?1:0),(sr?1:0),
-                DoubleToString(zoneLow,_Digits),DoubleToString(zoneHigh,_Digits),
-                DoubleToString(entry,_Digits),DoubleToString(sl,_Digits),
-                DoubleToString(tp,_Digits),DoubleToString(atr,_Digits),
+                DoubleToString(zoneLow,digits),DoubleToString(zoneHigh,digits),
+                DoubleToString(entry,digits),DoubleToString(sl,digits),
+                DoubleToString(tp,digits),DoubleToString(atr,digits),
                 0,"","","","","","","");
       FileClose(h);
    }
