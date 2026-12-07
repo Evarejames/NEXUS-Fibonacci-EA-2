@@ -10,7 +10,7 @@ import argparse
 import csv
 import math
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 RAW_HEADERS = ["Exness", "Symbol", "Timestamp", "Bid", "Ask"]
@@ -24,7 +24,7 @@ def parse_ts(value: str) -> datetime:
     result = datetime.fromisoformat(raw)
     if result.tzinfo is None:
         raise ValueError(f"timestamp lacks timezone: {value}")
-    return result.astimezone(__import__("datetime").timezone.utc)
+    return result.astimezone(timezone.utc)
 
 
 def fmt(value: datetime | None) -> str:
