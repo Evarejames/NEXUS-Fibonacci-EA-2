@@ -67,6 +67,7 @@ class State:
     stop: float
     target: float
     risk: float
+    entry_tick_time: datetime | None
     previous_exit_quote: float
     last_exit_quote: float
     last_tick_time: datetime
@@ -141,7 +142,7 @@ def make_state(c: Candidate, bid: float, ask: float, ts: datetime) -> State:
     ):
         raise ValueError(f"invalid trade geometry for candidate {c.signal_time}")
     exit_quote = bid if buy else ask
-    return State(c, entry, stop, target, risk, exit_quote, exit_quote, ts)
+    return State(c, entry, stop, target, risk, ts, exit_quote, exit_quote, ts)
 
 
 def update_state(state: State, bid: float, ask: float, ts: datetime) -> None:
@@ -190,6 +191,8 @@ def result_row(state: State, exit_time: datetime | None, status: str) -> dict[st
         realized_r = math.nan
     return {
         "signal_time_utc": c.signal_time.isoformat().replace("+00:00", "Z"),
+        "entry_time_utc": (state.entry_tick_time.isoformat().replace("+00:00", "Z")
+                           if state.entry_tick_time else ""),
         "exit_time_utc": ("" if status == "NO_ENTRY_TICK" else
                           (exit_time or state.last_tick_time).isoformat().replace("+00:00", "Z")),
         "symbol": c.symbol, "direction": c.direction, "score": c.score,
@@ -231,7 +234,7 @@ def label_symbol(raw_path: Path, candidates: list[Candidate]) -> list[dict[str, 
             while pending_index < len(candidates) and candidates[pending_index].entry_time <= ts:
                 c = candidates[pending_index]
                 if ts > c.horizon_end:
-                    dummy = State(c, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, c.entry_time)
+                    dummy = State(c, 0.0, 0.0, 0.0, 1.0, None, 0.0, 0.0, c.entry_time)
                     output.append(result_row(dummy, None, "NO_ENTRY_TICK"))
                 else:
                     active.append(make_state(c, bid, ask, ts))
@@ -256,7 +259,7 @@ def label_symbol(raw_path: Path, candidates: list[Candidate]) -> list[dict[str, 
     for state in active:
         output.append(result_row(state, None, "DATA_END_CENSORED"))
     for c in candidates[pending_index:]:
-        dummy = State(c, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, c.entry_time)
+        dummy = State(c, 0.0, 0.0, 0.0, 1.0, None, 0.0, 0.0, c.entry_time)
         output.append(result_row(dummy, None, "NO_ENTRY_TICK"))
     return output
 
@@ -287,7 +290,7 @@ def main() -> int:
     output = args.output or args.signal_dir / f"nexus_tick_outcomes_{args.month}.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
     fields = [
-        "signal_time_utc", "exit_time_utc", "symbol", "direction", "score",
+        "signal_time_utc", "entry_time_utc", "exit_time_utc", "symbol", "direction", "score",
         "bos", "sweep", "fvg", "sr_confluence", "entry_price", "stop_loss",
         "take_profit", "risk_price", "outcome", "realized_r", "mfe_r",
         "mae_r", "horizon_end_utc", "notes",
