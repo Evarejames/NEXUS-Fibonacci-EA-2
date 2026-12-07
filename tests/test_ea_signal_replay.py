@@ -31,8 +31,8 @@ class SignalReplayTests(unittest.TestCase):
 
     def test_atr_uses_only_available_closed_bars(self):
         bars = [make_bar(i, op=10, hi=12, lo=9, close=11) for i in range(16)]
-        self.assertEqual(atr_sma(bars, 13, 14), 3.0)
-        self.assertEqual(atr_sma(bars, 12, 14), 0.0)
+        self.assertEqual(atr_sma(bars, 14, 14), 3.0)
+        self.assertEqual(atr_sma(bars, 13, 14), 0.0)
 
     def test_bullish_engulfing(self):
         bars = [make_bar(0), make_bar(1, op=10, close=9),
