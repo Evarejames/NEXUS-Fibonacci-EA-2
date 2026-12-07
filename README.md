@@ -151,8 +151,10 @@ recomputes the entry, stop and target from that tick using the EA's default
 0.20 ATR stop buffer, 1.618 extension and minimum 2R rule. BUY entry is Ask
 and BUY exit checks Bid; SELL entry is Bid and SELL exit checks Ask. It observes
 the next eight observed M15 bars, not eight uninterrupted clock hours. Outcomes
-are TARGET, STOP, TIMEOUT, GAP_AMBIGUOUS, SAME_QUOTE_AMBIGUOUS or censored
-statuses when the archive/horizon is incomplete.
+are TARGET, STOP, TIMEOUT, SAME_QUOTE_AMBIGUOUS or censored statuses when
+the archive/horizon is incomplete. If a quote gaps through a stop, the observed
+exit-side quote is used so the adverse overshoot is reflected in R; target hits
+are conservatively credited at the target level.
 
 Run a zero-delay sensitivity comparison to see whether the timer approximation
 materially changes labels:
@@ -169,8 +171,7 @@ scheduler phase, stale-quote behavior, MT5 order execution, tick-size rounding,
 spread/stops-level rejection, volume sizing, daily loss limits, commissions,
 swaps, slippage, break-even or trailing stops. The Exness archive is not
 Pepperstone execution history. A timeout uses the last observed executable-side
-quote at or before the horizon. A quote jump crossing both barriers is marked
-ambiguous rather than assigned an invented win or loss. Do not treat these
+quote at or before the horizon. Do not treat these
 labels as broker-realised P/L or use them as final ML targets until execution
 costs, broker parity and chronological out-of-sample validation are addressed.
 
