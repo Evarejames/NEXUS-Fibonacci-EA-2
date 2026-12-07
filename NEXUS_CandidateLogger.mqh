@@ -52,6 +52,7 @@ private:
    {
       int h=OpenAppend();
       if(h==INVALID_HANDLE) return;
+      int digits=(int)SymbolInfoInteger(symbol,SYMBOL_DIGITS);
       FileWrite(h,"CANDIDATE",id,TimeToString(signalTime,TIME_DATE|TIME_SECONDS),
                 symbol,EnumToString(timeframe),(isBuy?"BUY":"SELL"),status,score,
                 (bos?1:0),(sweep?1:0),(fvg?1:0),(sr?1:0),
@@ -114,6 +115,7 @@ public:
          if(m_pending[i].bars_seen<8) continue;
 
          double risk=m_pending[i].risk;
+         int digits=(int)SymbolInfoInteger(symbol,SYMBOL_DIGITS);
          double closeR=m_pending[i].is_buy
                        ? (closedBar.close-m_pending[i].entry)/risk
                        : (m_pending[i].entry-closedBar.close)/risk;
@@ -136,7 +138,7 @@ public:
                       TimeToString(closedBar.time,TIME_DATE|TIME_SECONDS),
                       symbol,"","", "OBSERVED",m_pending[i].score,
                       "","","","","","","","","",m_pending[i].bars_seen,
-                      DoubleToString(closedBar.close,_Digits),
+                      DoubleToString(closedBar.close,digits),
                       DoubleToString(closeR,4),DoubleToString(mfe,4),DoubleToString(mae,4),
                       (tpTouched?1:0),(slTouched?1:0),(tpTouched && slTouched?1:0));
             FileClose(h);
