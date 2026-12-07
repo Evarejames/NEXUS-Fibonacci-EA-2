@@ -1,1 +1,41 @@
-# NEXUS-Fibonacci-EA-2
+# NEXUS Fibonacci EA
+
+MT5 Expert Advisor with a signal-only default. Live trading is disabled by default.
+
+## Candidate and outcome logger (new)
+
+The EA now writes an append-only event CSV named `NEXUS_candidates_outcomes.csv` to the MT5 **Common\Files** directory.
+
+- A `CANDIDATE` row is written after a closed-candle Fibonacci-zone confirmation has been scored. Both qualified signals and signals rejected by the minimum score are recorded.
+- Candidate rows include symbol, timeframe, direction, score, BOS, liquidity sweep, FVG, support/resistance confluence, Fibonacci zone, preview entry, stop, target and ATR.
+- Each qualified candidate is followed by an `OUTCOME_8BAR` row after eight subsequent closed bars. It records the horizon close in R, maximum favourable excursion (MFE) in R, maximum adverse excursion (MAE) in R, and whether the original TP and SL prices were touched during the observation window.
+- If both TP and SL are touched anywhere in the eight-bar window, `same_bar_tp_sl_ambiguity` is set. This logger does not infer which level was hit first. The outcome close is an eight-bar mark-to-market observation, not a simulated broker fill.
+
+### Where to find the CSV
+
+In MT5: **File → Open Data Folder** opens the terminal data folder. The logger uses the shared Common Files location; open the terminal's Common folder and then `Files/NEXUS_candidates_outcomes.csv`. The Common folder is typically one level above the terminal's data folder.
+
+### Data interpretation and limitations
+
+- The logger observes signals only after the EA has enough history and a confirmed structure, Fibonacci-zone touch, and candle confirmation. It does not yet record every early rejection such as missing structure, no retracement, spread filter or daily risk block.
+- Candidate entry is the current Ask for BUY or Bid for SELL at logging time. It is a reference quote, not a guaranteed fill.
+- Eight-bar outcomes are based on subsequent closed bars. MFE/MAE and TP/SL touch flags are excursion statistics; they do not establish execution order, slippage, commissions, swaps or realised P/L.
+- Pending observations are held in memory. Restarting MT5/EA before eight subsequent bars have closed can lose pending outcome rows. Candidate rows already written remain intact.
+- The file is append-only. Back up or rename it before a new experiment to avoid mixing runs.
+- Do not train a model on this dataset until sufficient samples exist and time-ordered, symbol-separated out-of-sample validation has been performed.
+
+## Installation and test procedure
+
+1. Copy `NEXUS_Fibonacci_EA_v1.03.mq5` and `NEXUS_CandidateLogger.mqh` into the same MT5 `MQL5/Experts` folder.
+2. Open the EA in MetaEditor and compile. This repository update has not been compiled in MetaEditor or run in Strategy Tester; successful GitHub writes are not a compiler/test result.
+3. Attach to a demo chart or run Strategy Tester with **InpEnableTrading=false**. The logger is independent of order execution.
+4. Generate at least 8 subsequent closed bars after a qualified candidate.
+5. Inspect the CSV for one candidate row and its matching `OUTCOME_8BAR` row. Verify the ID, direction, score, and R calculations against the chart.
+6. Keep live execution disabled until MT5 compilation, Strategy Tester, and out-of-sample checks pass.
+
+## Existing EA safety defaults
+
+- `InpEnableTrading=false`
+- Fixed-fractional position sizing and daily loss controls
+- Spread and broker stop-distance checks
+- No grid or martingale logic
