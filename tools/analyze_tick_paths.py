@@ -115,6 +115,11 @@ def analyze_symbol(rows: list[dict[str, str]], raw_path: Path) -> list[dict[str,
 
 def finish(state: dict[str, object]) -> dict[str, object]:
     row = state["row"]
+    if fmt(state["last_ts"]) != row["exit_time_utc"]:
+        raise ValueError(
+            f"tick coverage mismatch for {row['signal_time_utc']}: "
+            f"expected exit {row['exit_time_utc']}, reconstructed {fmt(state['last_ts'])}"
+        )
     fav, adv = state["mfe05"], state["mae05"]
     if fav is None and adv is None:
         order = "NEITHER_0.5R_THRESHOLD"
@@ -150,6 +155,12 @@ def finish(state: dict[str, object]) -> dict[str, object]:
         "reconstructed_mae_r": round(state["mae"], 8),
         "recorded_mfe_r": row["mfe_r"],
         "recorded_mae_r": row["mae_r"],
+        "mfe_delta_r": round(state["mfe"] - float(row["mfe_r"]), 8),
+        "mae_delta_r": round(state["mae"] - float(row["mae_r"]), 8),
+        "excursion_reconstruction_match": (
+            abs(state["mfe"] - float(row["mfe_r"])) <= 1e-6
+            and abs(state["mae"] - float(row["mae_r"])) <= 1e-6
+        ),
         "timeout_exit_time_utc": fmt(state["last_ts"]) if row["outcome"] == "TIMEOUT" else "",
         "timeout_exit_r": round(timeout_r, 8) if timeout_r != "" else "",
         "recorded_realized_r": row["realized_r"],
