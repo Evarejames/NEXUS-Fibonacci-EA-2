@@ -14,7 +14,7 @@ def candidate(direction="BUY"):
     return Candidate(
         T0, T0 + timedelta(minutes=15), T0 + timedelta(minutes=135),
         "XAUUSD", direction, 80, 95.0, 105.0, 1.0,
-        99.0, 101.0, 1, 0, 1, 0,
+        99.0, 101.0, 1, 0, 1, 0, True,
     )
 
 
