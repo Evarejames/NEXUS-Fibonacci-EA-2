@@ -103,6 +103,12 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
     exness_values: Counter[str] = Counter()
     blank_exness = 0
     previous_ts: datetime | None = None
+    previous_ts_order: datetime | None = None
+    min_ts_order: datetime | None = None
+    max_ts_order: datetime | None = None
+    timestamp_error_rows = 0
+    invalid_price_rows = 0
+    nonfinite_price_rows = 0
     timezone_counts: Counter[str] = Counter()
     timestamp_examples: Counter[str] = Counter()
     bid_decimal_counts: Counter[str] = Counter()
@@ -148,6 +154,7 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
                         timestamp_examples[type(ts).__name__ + ("_aware" if ts.tzinfo else "_naive")] += 1
                     except (ValueError, TypeError, OverflowError):
                         invalid_rows += 1
+                        timestamp_error_rows += 1
                         result["issues"].append(f"Unparseable timestamp at CSV line {line_number}.")
                         continue
 
@@ -156,10 +163,12 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
                     else:
                         timezone_counts[str(ts.tzinfo)] += 1
 
-                    if min_ts is None or ts < min_ts:
-                        min_ts = ts
-                    if max_ts is None or ts > max_ts:
-                        max_ts = ts
+                    ts_order = (ts.astimezone(timezone.utc).replace(tzinfo=None)
+                                if ts.tzinfo is not None else ts)
+                    if min_ts_order is None or ts_order < min_ts_order:
+                        min_ts, min_ts_order = ts, ts_order
+                    if max_ts_order is None or ts_order > max_ts_order:
+                        max_ts, max_ts_order = ts, ts_order
                     ts_key = (ts.astimezone(timezone.utc).isoformat(timespec="microseconds")
                               if ts.tzinfo is not None else "NAIVE:" + ts.isoformat(timespec="microseconds"))
                     cur = conn.execute("INSERT OR IGNORE INTO seen(ts) VALUES (?)", (ts_key,))
@@ -170,8 +179,8 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
 
                     if first_ts is None:
                         first_ts = ts
-                    if previous_ts is not None:
-                        delta = (ts - previous_ts).total_seconds()
+                    if previous_ts_order is not None:
+                        delta = (ts_order - previous_ts_order).total_seconds()
                         if delta < 0:
                             out_of_order += 1
                         elif delta > gap_warning:
@@ -186,6 +195,7 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
                                     "seconds": delta,
                                 }
                     previous_ts = ts
+                    previous_ts_order = ts_order
                     last_ts = ts
 
                     raw_bid = (row.get("Bid") or "").strip()
@@ -194,20 +204,27 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
                         blank_bid += 1
                     if not raw_ask:
                         blank_ask += 1
+                    bid = ask = None
+                    bad_price_row = False
                     try:
                         bid = float(raw_bid)
                     except (ValueError, TypeError):
                         nonnumeric_bid += 1
-                        invalid_rows += 1
-                        continue
+                        bad_price_row = True
                     try:
                         ask = float(raw_ask)
                     except (ValueError, TypeError):
                         nonnumeric_ask += 1
+                        bad_price_row = True
+                    if bid is not None and not math.isfinite(bid):
+                        nonfinite_price_rows += 1
+                        bad_price_row = True
+                    if ask is not None and not math.isfinite(ask):
+                        nonfinite_price_rows += 1
+                        bad_price_row = True
+                    if bad_price_row:
                         invalid_rows += 1
-                        continue
-                    if not math.isfinite(bid) or not math.isfinite(ask):
-                        invalid_rows += 1
+                        invalid_price_rows += 1
                         continue
                     if bid <= 0 or ask <= 0:
                         nonpositive_prices += 1
@@ -242,6 +259,9 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
         "row_count": row_count,
         "valid_bid_ask_rows": valid_price_rows,
         "invalid_rows": invalid_rows,
+        "invalid_timestamp_rows": timestamp_error_rows,
+        "invalid_price_rows": invalid_price_rows,
+        "nonfinite_price_fields": nonfinite_price_rows,
         "symbol_mismatch_rows": symbol_mismatch,
         "earliest_timestamp": min_ts.isoformat() if min_ts else None,
         "latest_timestamp": max_ts.isoformat() if max_ts else None,
@@ -249,6 +269,7 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
         "last_row_timestamp": last_ts.isoformat() if last_ts else None,
         "exness_field": {"blank_rows": blank_exness, "value_counts": dict(exness_values)},
         "timestamp_timezone_counts": dict(timezone_counts),
+        "mixed_naive_and_timezone_aware_timestamps": ("naive_unspecified" in timezone_counts and any(k != "naive_unspecified" for k in timezone_counts)),
         "timestamp_type_counts": dict(timestamp_examples),
         "chronological_order": {
             "out_of_order_adjacent_pairs": out_of_order,
@@ -297,6 +318,8 @@ def audit_file(path: Path, expected_symbol: str, gap_warning: float,
         result["issues"].append("CSV header did not match expected schema.")
     if row_count == 0:
         result["issues"].append("CSV contains no data rows.")
+    if result["verified"].get("mixed_naive_and_timezone_aware_timestamps"):
+        result["issues"].append("Timestamp column mixes timezone-naive and timezone-aware values; ordering uses UTC for aware values and wall-clock values for naive values.")
     if blank_exness:
         result["issues"].append(f"{blank_exness} rows have a blank Exness field.")
     if invalid_rows:
