@@ -153,19 +153,16 @@ def update_state(state: State, bid: float, ask: float, ts: datetime) -> None:
     if buy:
         state.mfe_r = max(state.mfe_r, (q - state.entry) / state.risk)
         state.mae_r = min(state.mae_r, (q - state.entry) / state.risk)
-        low, high = state.stop, state.target
         stop_hit, target_hit = q <= state.stop, q >= state.target
     else:
         state.mfe_r = max(state.mfe_r, (state.entry - q) / state.risk)
         state.mae_r = min(state.mae_r, (state.entry - q) / state.risk)
-        low, high = state.target, state.stop
         stop_hit, target_hit = q >= state.stop, q <= state.target
 
-    prev = state.previous_exit_quote
-    crossed_both = (prev < low and q > high) or (prev > high and q < low)
-    if crossed_both:
-        state.status = "GAP_AMBIGUOUS"
-    elif stop_hit and target_hit:
+    # Each quote is a single executable-side price: with valid separated
+    # barriers it cannot touch both stop and target simultaneously. If a quote
+    # gaps through a stop, retain the observed quote and its adverse R impact.
+    if stop_hit and target_hit:
         state.status = "SAME_QUOTE_AMBIGUOUS"
     elif stop_hit:
         state.status = "STOP"
@@ -185,9 +182,7 @@ def result_row(state: State, exit_time: datetime | None, status: str) -> dict[st
     if status == "TARGET":
         realized_r = ((state.target - state.entry) if buy else
                       (state.entry - state.target)) / state.risk
-    elif status == "STOP":
-        realized_r = -1.0
-    elif status in ("GAP_AMBIGUOUS", "SAME_QUOTE_AMBIGUOUS",
+    elif status in ("SAME_QUOTE_AMBIGUOUS",
                     "DATA_END_CENSORED", "NO_ENTRY_TICK"):
         realized_r = math.nan
     return {
