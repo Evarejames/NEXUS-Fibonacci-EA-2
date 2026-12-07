@@ -18,7 +18,7 @@ def candidate(direction="BUY"):
         "symbol": "XAUUSD",
         "direction": direction,
         "outcome": "TIMEOUT",
-        "entry_time_utc": "2024-01-01T00:00:00Z",
+        "entry_time_utc": "2024-01-01T00:00:00Z",\n        "exit_time_utc": "2024-01-01T00:02:00Z",
         "horizon_end_utc": "2024-01-01T00:02:00Z",
         "_entry_dt": T0,
         "_horizon_dt": T0 + timedelta(minutes=2),
