@@ -10,8 +10,10 @@
 #property description "NEXUS Fibonacci EA v1.0 - automatic multi-symbol MT5 EA"
 
 #include <Trade/Trade.mqh>
+#include "NEXUS_CandidateLogger.mqh"
 
 CTrade trade;
+CNexusCandidateLogger g_candidateLogger;
 
 //---------------------------- Inputs --------------------------------
 input string          InpSymbolsCSV          = "XAUUSD,EURUSD";
@@ -1049,20 +1051,6 @@ bool PlaceTrade(string symbol, bool isBuy, double swingLow, double swingHigh,
 
 void ProcessSymbol(string symbol)
 {
-   if(DailyRiskBlocked())
-      return;
-
-   if(HasOpenEAPosition())
-   {
-      g_status = "Waiting: maximum EA position count reached";
-      return;
-   }
-   if(HasPositionOnSymbol(symbol))
-   {
-      g_status = symbol + ": EA position already open on this symbol";
-      return;
-   }
-
    MqlRates rates[];
    ArraySetAsSeries(rates, true);
 
@@ -1098,6 +1086,20 @@ void ProcessSymbol(string symbol)
       return;
 
    g_lastBarTime[symbolIndex] = currentBarTime;
+   g_candidateLogger.OnClosedBar(symbol, rates[1]);
+
+   if(DailyRiskBlocked())
+      return;
+   if(HasOpenEAPosition())
+   {
+      g_status = "Waiting: maximum EA position count reached";
+      return;
+   }
+   if(HasPositionOnSymbol(symbol))
+   {
+      g_status = symbol + ": EA position already open on this symbol";
+      return;
+   }
 
    int highIdx1, highIdx2, lowIdx1, lowIdx2;
    double high1, high2, low1, low2;
@@ -1245,6 +1247,32 @@ void ProcessSymbol(string symbol)
                        bullishStructure ? bullFVG : bearFVG,
                        srConfluence);
 
+   MqlTick logTick;
+   double logEntry=0.0, logSL=0.0, logTP=0.0;
+   if(GetTick(symbol, logTick))
+   {
+      logEntry = bullishStructure ? logTick.ask : logTick.bid;
+      logSL = bullishStructure ? swingLow-atr*InpATRStopBuffer
+                               : swingHigh+atr*InpATRStopBuffer;
+      double logRisk=MathAbs(logEntry-logSL);
+      double logFibTP=bullishStructure
+                      ? swingLow+impulseRange*InpFibExtension
+                      : swingHigh-impulseRange*InpFibExtension;
+      double logRRTp=bullishStructure
+                     ? logEntry+logRisk*InpMinimumRR
+                     : logEntry-logRisk*InpMinimumRR;
+      logTP=bullishStructure ? MathMax(logFibTP,logRRTp)
+                             : MathMin(logFibTP,logRRTp);
+   }
+   bool directionBOS=bullishStructure ? bullBOS : bearBOS;
+   bool directionSweep=bullishStructure ? bullSweep : bearSweep;
+   bool directionFVG=bullishStructure ? bullFVG : bearFVG;
+   string candidateStatus=(signalScore < InpMinimumSignalScore)
+                          ? "REJECTED_SCORE" : "QUALIFIED";
+   g_candidateLogger.RecordCandidate(symbol,InpTimeframe,rates[1].time,
+      bullishStructure,candidateStatus,signalScore,directionBOS,directionSweep,
+      directionFVG,srConfluence,zoneLow,zoneHigh,logEntry,logSL,logTP,atr);
+
    if(signalScore < InpMinimumSignalScore)
    {
       g_status = symbol + ": rejected by quality score " +
@@ -1298,6 +1326,7 @@ void ProcessSymbol(string symbol)
 //---------------------------- Events --------------------------------
 int OnInit()
 {
+   g_candidateLogger.Init();
    if(InpRiskPercent <= 0.0 || InpRiskPercent > 5.0 ||
       InpMinimumRR < 1.0 || InpMaxOpenPositions < 1 ||
       InpSwingLeftBars < 1 || InpSwingRightBars < 1 ||
