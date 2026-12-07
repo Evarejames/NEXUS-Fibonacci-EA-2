@@ -1,6 +1,6 @@
 # NEXUS Fibonacci EA
 
-MT5 Expert Advisor with a signal-only default. Live trading is disabled by default.
+MT5 Expert Advisor with a signal-only default. The configured analysis timeframe defaults to **M15**. Live trading is disabled by default.
 
 ## Candidate and outcome logger (new)
 
@@ -24,6 +24,15 @@ In MT5: **File → Open Data Folder** opens the terminal data folder. The logger
 - The file is append-only. Back up or rename it before a new experiment to avoid mixing runs.
 - Do not train a model on this dataset until sufficient samples exist and time-ordered, symbol-separated out-of-sample validation has been performed.
 
+## CSV analysis
+
+After collecting completed outcomes, run the included standard-library report:
+
+```bash
+python tools/analyze_candidates.py NEXUS_candidates_outcomes.csv
+```
+
+The report joins candidate and outcome rows by candidate ID, separates BUY/SELL, groups by symbol/timeframe, and compares descriptive outcome statistics across BOS, sweep, FVG, S/R and score bands. It does not establish causality or calculate broker-realised P/L. Do not draw conclusions from small samples or overlapping observation windows.
 ## Installation and test procedure
 
 1. Copy `NEXUS_Fibonacci_EA_v1.03.mq5` and `NEXUS_CandidateLogger.mqh` into the same MT5 `MQL5/Experts` folder.
