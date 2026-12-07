@@ -187,7 +187,8 @@ def result_row(state: State, exit_time: datetime | None, status: str) -> dict[st
         realized_r = math.nan
     return {
         "signal_time_utc": c.signal_time.isoformat().replace("+00:00", "Z"),
-        "exit_time_utc": (exit_time or state.last_tick_time).isoformat().replace("+00:00", "Z"),
+        "exit_time_utc": ("" if status == "NO_ENTRY_TICK" else
+                          (exit_time or state.last_tick_time).isoformat().replace("+00:00", "Z")),
         "symbol": c.symbol, "direction": c.direction, "score": c.score,
         "bos": c.bos, "sweep": c.sweep, "fvg": c.fvg,
         "sr_confluence": c.sr_confluence,
@@ -226,7 +227,11 @@ def label_symbol(raw_path: Path, candidates: list[Candidate]) -> list[dict[str, 
             # A candidate enters on the first observed quote at/after its next M15 bar open.
             while pending_index < len(candidates) and candidates[pending_index].entry_time <= ts:
                 c = candidates[pending_index]
-                active.append(make_state(c, bid, ask, ts))
+                if ts > c.horizon_end:
+                    dummy = State(c, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, c.entry_time)
+                    output.append(result_row(dummy, None, "NO_ENTRY_TICK"))
+                else:
+                    active.append(make_state(c, bid, ask, ts))
                 pending_index += 1
 
             still_active = []
