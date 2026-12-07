@@ -1,1 +1,0 @@
-Temporary verification file confirming GitHub Contents write access. This file is removed after the test.
