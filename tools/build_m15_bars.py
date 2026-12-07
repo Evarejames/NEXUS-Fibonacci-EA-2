@@ -201,7 +201,7 @@ def main() -> int:
     args = parser.parse_args()
 
     report: dict[str, Any] = {
-        "report_name": "NEXUS September 2024 M15 tick aggregation",
+        "report_name": f"NEXUS {args.month.replace('_', '-')} M15 tick aggregation",
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "timezone": "UTC",
         "bar_interval_minutes": 15,
