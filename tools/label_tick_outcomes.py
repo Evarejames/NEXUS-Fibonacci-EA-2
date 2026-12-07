@@ -86,7 +86,7 @@ def load_m15(path: Path) -> list[tuple[datetime, str]]:
     return rows
 
 
-def load_candidates(signal_path: Path, bars_path: Path) -> list[Candidate]:
+def load_candidates(signal_path: Path, bars_path: Path, entry_delay_seconds: int = 5) -> list[Candidate]:
     bars = load_m15(bars_path)
     index_by_time = {t: i for i, (t, _) in enumerate(bars)}
     candidates = []
@@ -111,6 +111,7 @@ def load_candidates(signal_path: Path, bars_path: Path) -> list[Candidate]:
                     f"CSV={entry_time}, M15={expected_entry_bar}"
                 )
             horizon_end = bars[horizon_index][0] + timedelta(minutes=15)
+            entry_time = expected_entry_bar + timedelta(seconds=entry_delay_seconds)
             candidates.append(Candidate(
                 signal_time, entry_time, horizon_end, row["symbol"],
                 row["direction"], int(row["score"]),
@@ -271,13 +272,18 @@ def main() -> int:
     parser.add_argument("--m15-dir", type=Path, default=M15_DIR)
     parser.add_argument("--signal-dir", type=Path, default=SIGNAL_DIR)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--entry-delay-seconds", type=int, default=5,
+                        help="Approximate the EA 5-second timer; use 0 for earliest-quote sensitivity")
     args = parser.parse_args()
+    if args.entry_delay_seconds < 0:
+        parser.error("--entry-delay-seconds cannot be negative")
 
     all_rows = []
     for symbol in ("XAUUSD", "EURUSD"):
         candidates = load_candidates(
             args.signal_dir / f"nexus_signals_{args.month}.csv",
             args.m15_dir / f"{symbol}_{args.month}_M15.csv",
+            entry_delay_seconds=args.entry_delay_seconds,
         )
         candidates = [c for c in candidates if c.symbol == symbol]
         rows = label_symbol(args.raw_dir / f"{symbol}_{args.month}.csv", candidates)
@@ -301,6 +307,7 @@ def main() -> int:
         writer.writerows(all_rows)
     print(json.dumps({
         "output": str(output), "candidate_count": len(all_rows),
+        "entry_delay_seconds": args.entry_delay_seconds,
         "warning": "Research labels only; not broker-realised P/L or an MT5 backtest."
     }, indent=2))
     return 0
