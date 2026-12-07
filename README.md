@@ -48,3 +48,21 @@ The report joins candidate and outcome rows by candidate ID, separates BUY/SELL,
 - Fixed-fractional position sizing and daily loss controls
 - Spread and broker stop-distance checks
 - No grid or martingale logic
+
+## Historical tick-data quality audit
+
+The September 2024 Exness tick CSVs are local research data and are intentionally
+excluded from Git. After downloading both files into `data/raw/exness/`, run:
+
+```bash
+python tools/audit_tick_data.py
+```
+
+The standard-library audit writes
+`data/reports/september_2024_tick_audit.json`. It checks schema, row types,
+timestamp coverage and ordering, globally repeated timestamps, bid/ask validity,
+exact spread summary statistics, price-format consistency, broad price sanity
+bounds, and adjacent time gaps. Gap flags require manual review because market
+closures are not necessarily missing data. The script does not alter the raw
+CSVs. Exact spread percentiles are calculated over valid rows; a temporary
+SQLite database is used for global duplicate detection.
