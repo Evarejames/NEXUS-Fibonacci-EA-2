@@ -90,6 +90,7 @@ def convert_file(source: Path, destination: Path, symbol: str) -> dict[str, Any]
     spread_max = -math.inf
     gap_count_15m = 0
     previous_bar_start: datetime | None = None
+    current_bar_start: datetime | None = None
 
     with source.open("r", encoding="utf-8-sig", newline="") as src, \
          tmp_destination.open("w", encoding="utf-8", newline="") as dst:
@@ -128,16 +129,17 @@ def convert_file(source: Path, destination: Path, symbol: str) -> dict[str, Any]
                 negative_spread_ticks += 1
 
             start = bar_start(ts)
-            if current is None or start != current["bar_open_utc"]:
+            if current is None or start != current_bar_start:
                 if current is not None:
                     completed = finish_bar(current)
                     writer.writerow(completed)
                     bars += 1
-                    previous_bar_start = datetime.fromisoformat(completed["bar_open_utc"])
+                    previous_bar_start = current_bar_start
                 if previous_bar_start is not None:
                     elapsed = (start - previous_bar_start).total_seconds()
                     if elapsed > BAR_SECONDS:
                         gap_count_15m += int(elapsed // BAR_SECONDS) - 1
+                current_bar_start = start
                 current = {
                     "bar_open_utc": start.isoformat().replace("+00:00", "Z"),
                     "symbol": symbol,
