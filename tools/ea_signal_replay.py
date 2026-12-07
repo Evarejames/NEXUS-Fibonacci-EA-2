@@ -186,12 +186,12 @@ def replay_symbol(bars: list[Bar], min_score: int = 70, lookback: int = 250,
             continue
 
         if bullish:
-            anchors = [p for p in lo if p.index > high1.index]
+            anchors = [p for p in lo if p.index < high1.index]
             if not anchors:
                 continue
             swing_low, swing_high = anchors[-1].price, high1.price
         else:
-            anchors = [p for p in hi if p.index > low1.index]
+            anchors = [p for p in hi if p.index < low1.index]
             if not anchors:
                 continue
             swing_high, swing_low = anchors[-1].price, low1.price
