@@ -1,0 +1,3 @@
+# Local historical tick archives and extracted CSVs (large, third-party market data)
+data/raw/
+*.zip
