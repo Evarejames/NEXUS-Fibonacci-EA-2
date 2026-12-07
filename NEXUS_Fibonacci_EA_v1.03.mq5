@@ -17,7 +17,7 @@ CNexusCandidateLogger g_candidateLogger;
 
 //---------------------------- Inputs --------------------------------
 input string          InpSymbolsCSV          = "XAUUSD,EURUSD";
-input ENUM_TIMEFRAMES InpTimeframe           = PERIOD_M5;
+input ENUM_TIMEFRAMES InpTimeframe           = PERIOD_M15;
 input long            InpMagicNumber         = 7122026;
 input bool            InpEnableTrading       = false; // OFF by default; enable in Strategy Tester to simulate orders
 
