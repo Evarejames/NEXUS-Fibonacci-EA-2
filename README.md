@@ -103,3 +103,33 @@ Run its regression tests with:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+
+## Independent NEXUS v1.03 signal replay (research stage)
+
+Run the independent closed-bar signal replay after validating the M15 files:
+
+```bash
+python tools/ea_signal_replay.py --month 2024_01
+python tools/ea_signal_replay.py --month 2024_09
+```
+
+It reproduces the source's confirmed 3/3 swing pivots, SMA true-range ATR(14),
+0.500-0.618 retracement-zone touch, engulfing/rejection confirmation,
+directional structure, BOS, sweep, three-candle FVG, S/R proximity, score
+weights, ATR stop buffer, 1.618 extension and minimum 2R target rule.
+
+**Important parity boundary:** the output is a signal-replay dataset, not a
+trade backtest. It uses the next observed M15 bar's first quote as an entry
+proxy. The live EA obtains a current tick after its 5-second timer detects a
+new bar, so exact entry timing cannot be recovered from these M15 aggregates.
+The replay also does not model MT5 broker stop-level/spread filters, order
+fills, volume rounding, portfolio position limits, daily loss controls,
+break-even/trailing logic, commission, swaps or slippage. It must not be used
+to claim strategy profitability or to train a final trade-selection model.
+
+Regression tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
