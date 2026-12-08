@@ -1,5 +1,6 @@
 # Local historical tick archives and extracted CSVs (large, third-party market data)
 data/raw/
+data/raw_ticks/
 
 # Derived OHLC data is reproducible from local raw ticks
 data/processed/
