@@ -10,7 +10,7 @@
 #property description "NEXUS Fibonacci EA v1.0 - automatic multi-symbol MT5 EA"
 
 #include <Trade/Trade.mqh>
-#include "NEXUS_CandidateLogger.mqh"
+#include <NEXUS\NEXUS_CandidateLogger.mqh>
 
 CTrade trade;
 CNexusCandidateLogger g_candidateLogger;
