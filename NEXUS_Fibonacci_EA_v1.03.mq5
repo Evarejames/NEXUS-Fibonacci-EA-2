@@ -1086,7 +1086,6 @@ void ProcessSymbol(string symbol)
       return;
 
    g_lastBarTime[symbolIndex] = currentBarTime;
-   g_candidateLogger.OnClosedBar(symbol, rates[1]);
 
    if(DailyRiskBlocked())
       return;
@@ -1430,9 +1429,32 @@ void OnTick()
    ManageOpenPositions();
 }
 
+void UpdateCandidateOutcomes()
+{
+   for(int i=0;i<ArraySize(g_symbols);i++)
+   {
+      MqlRates rates[];
+      ArraySetAsSeries(rates,true);
+      bool hasPending=g_candidateLogger.HasPendingForSymbol(g_symbols[i]);
+      int requestedBars=hasPending ? MathMax(InpLookbackBars,100) : 2;
+      int copied=CopyRates(g_symbols[i],InpTimeframe,0,requestedBars,rates);
+      if(copied<2)
+         continue;
+      datetime oldestClosedBar=rates[copied-1].time;
+      if(hasPending &&
+         !g_candidateLogger.CanReplayHistory(g_symbols[i],oldestClosedBar,
+                                            copied>=requestedBars))
+         continue;
+      int oldestClosedIndex=hasPending ? copied-1 : 1;
+      for(int barIndex=oldestClosedIndex;barIndex>=1;barIndex--)
+         g_candidateLogger.OnClosedBar(g_symbols[i],rates[barIndex]);
+   }
+}
+
 void OnTimer()
 {
    ManageOpenPositions();
+   UpdateCandidateOutcomes();
 
    if(DailyRiskBlocked())
    {

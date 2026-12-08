@@ -8,7 +8,7 @@ The EA now writes an append-only event CSV named `NEXUS_candidates_outcomes.csv`
 
 - A `CANDIDATE` row is written after a closed-candle Fibonacci-zone confirmation has been scored. Both qualified signals and signals rejected by the minimum score are recorded.
 - Candidate rows include symbol, timeframe, direction, score, BOS, liquidity sweep, FVG, support/resistance confluence, Fibonacci zone, preview entry, stop, target and ATR.
-- Each qualified candidate is followed by an `OUTCOME_8BAR` row after eight subsequent closed bars. It records the horizon close in R, maximum favourable excursion (MFE) in R, maximum adverse excursion (MAE) in R, and whether the original TP and SL prices were touched during the observation window.
+- Each qualified candidate is followed by an `OUTCOME_8BAR` row after eight subsequent closed bars. It records the horizon close in R, maximum favourable excursion (MFE) in R, maximum adverse excursion (MAE) in R, and whether the original TP and SL prices were touched during the observation window. If saved state is absent for an unfinished qualified candidate, the logger writes `OUTCOME_INTERRUPTED` instead of fabricating an eight-bar result. An unreadable state file is reported and requires investigation.
 - If both TP and SL are touched anywhere in the eight-bar window, `same_bar_tp_sl_ambiguity` is set. This logger does not infer which level was hit first. The outcome close is an eight-bar mark-to-market observation, not a simulated broker fill.
 
 ### Where to find the CSV
@@ -20,8 +20,8 @@ In MT5: **File → Open Data Folder** opens the terminal data folder. The logger
 - The logger observes signals only after the EA has enough history and a confirmed structure, Fibonacci-zone touch, and candle confirmation. It does not yet record every early rejection such as missing structure, no retracement, spread filter or daily risk block.
 - Candidate entry is the current Ask for BUY or Bid for SELL at logging time. It is a reference quote, not a guaranteed fill.
 - Eight-bar outcomes are based on subsequent closed bars. On common OTC MT5 symbols, chart bars are generally Bid-based; therefore BUY excursions are closer to the executable exit side, while SELL excursion and TP/SL-touch calculations can be optimistic because Ask-side highs/lows are not reconstructed by this logger. Do not use SELL logger outcomes as executable P/L. The independent tick-based simulator must use Bid and Ask separately. Neither side's logger statistics establish execution order, slippage, commissions, swaps or realised P/L.
-- Pending observations are held in memory. Restarting MT5/EA before eight subsequent bars have closed can lose pending outcome rows. Candidate rows already written remain intact.
-- The file is append-only. Back up or rename it before a new experiment to avoid mixing runs.
+- Pending observations are persisted in the companion `NEXUS_candidates_outcomes.csv.pending.csv` file and restored on EA initialization. Outcome updates run for every monitored symbol even when new entries are blocked by daily risk limits or existing positions. Keep the event CSV and pending-state file together; missing state or a recovery window that no longer contains the last processed bar marks unfinished qualified rows interrupted rather than assigning a late eight-bar result. An unreadable state file is reported and requires investigation.
+- Both files are append-only. Back up or rename both before a new experiment to avoid mixing runs.
 - Do not train a model on this dataset until sufficient samples exist and time-ordered, symbol-separated out-of-sample validation has been performed.
 
 ## CSV analysis
