@@ -105,8 +105,11 @@ Drawdown is mandatory to report but is not an edge pass criterion in this protoc
 
 ## Current readiness
 
-- MT5 compile and logger Strategy Tester validation: **pending**.
-- Final validated EA release and complete `.set` file lock: **pending**.
-- Pepperstone 2025 tick and coverage files in this workspace: **not present**.
-- Holdout non-use confirmation and pre-test execution-cost calibration: **pending**.
-- Holdout strategy results: **not to be generated until all prior gates are complete**.
+- Original `.set` file or complete tester configuration: **unknown; not available in this workspace**. The attached RoboForex report lists EA inputs but does not establish the complete tester configuration. Its break-even/trailing inputs also differ from this protocol's locked values.
+- Current EA source candidate: repository `HEAD` `219468db772352868a2f68bd1200674d87b69434`; EA source last changed at `26b3189f8aa23b0b41d17231f547a55a356bcdc1`. Current SHA-256 values are `13cf0a4369ee4141dc2285d4ebdfa73f1bf0eafe0dbeb2126271d8ec39c39ce3` for `NEXUS_Fibonacci_EA_v1.03.mq5` and `9500e13c46f921c5bbdf439ad398edcb347cf616535111c61275b94c6c60333e` for `NEXUS_CandidateLogger.mqh`. The earlier source pin above is superseded; no compiled EX5 hash, MetaEditor build, or compile evidence is available here.
+- Pepperstone 2025 tick files, daily coverage records, and broker/server provenance: **unknown; files are not present in this workspace**.
+- Whether anyone viewed or used Pepperstone 2025 data during strategy development: **unknown**.
+- Execution-cost evidence: **reported to exist, but not provided or verified here**. Dated spread, commission, swap, and independent slippage-calibration sources remain **unknown**.
+- Holdout strategy results: **not generated**.
+
+The holdout remains **blocked** until every prerequisite is evidenced. Unknowns must not be reconstructed from memory or replaced with the Exness archive, and no strategy changes or performance claims are permitted before a valid evaluation.
