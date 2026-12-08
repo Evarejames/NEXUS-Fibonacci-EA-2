@@ -91,6 +91,20 @@ class CandidateLoggerContractTests(unittest.TestCase):
         self.assertLess(validation_index, replay_index)
         self.assertIn("WriteInterruptedOutcome(id)", self.logger_source)
 
+    def test_interrupted_outcomes_are_not_duplicated_when_state_cleanup_retries(self):
+        write_interrupted = function_body(
+            self.logger_source,
+            "bool WriteInterruptedOutcome(",
+        )
+
+        self.assertIn("ContainsId(m_completed_ids,id)", write_interrupted)
+        completed_check = write_interrupted.index(
+            "ContainsId(m_completed_ids,id)"
+        )
+        append_open = write_interrupted.index("OpenEventAppend()")
+
+        self.assertLess(completed_check, append_open)
+
     def test_candidate_and_outcome_rows_match_csv_header_width(self):
         rows = {
             call[1].strip('"'): len(call) - 1
